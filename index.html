@@ -109,6 +109,20 @@ body{min-height:100dvh}
 
 /* personalized project overview */
 .overview{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:22px;margin-top:18px}.ovcol{min-width:0}.ovsection{padding:18px 0;border-bottom:1px solid #1d232c}.ovsection:first-child{padding-top:0}.oveyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#8b929c;font-weight:600;margin-bottom:7px}.ovtitle{font-size:20px;font-weight:600;line-height:1.25}.ovsub{font-size:13px;color:#8b929c;margin-top:5px}.ovfocus{background:#0e1319;border:1px solid #1d232c;border-radius:16px;padding:16px;margin-top:12px}.ovfocus .ovtitle{font-size:17px}.ovmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.ovpill{font-size:11px;padding:4px 8px;border-radius:8px;background:#171b24;color:#bbd1e9}.ovpill.warn{color:#e3b169}.ovpill.done{color:#9bd8ae}.ovstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.ovstat{background:#0e1319;border-radius:12px;padding:12px;min-width:0}.ovstat b{font-size:22px;font-weight:600;display:block}.ovstat span{font-size:11px;color:#8b929c}.ovprogress{height:5px;background:#1d232c;border-radius:8px;overflow:hidden;margin-top:12px}.ovprogress i{display:block;height:100%;background:#bbd1e9;border-radius:8px}.ovtask{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #171d25;text-align:left;width:100%;background:none;border-radius:0}.ovtask:last-child{border:0}.ovtask .grow{min-width:0}.ovtask b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ovtask small{display:block;color:#8b929c;font-size:11px;margin-top:3px}.ovempty{padding:14px 0;color:#8b929c;font-size:13px;line-height:1.5}.ovactivity{display:flex;gap:10px;padding:9px 0}.ovdot{width:7px;height:7px;border-radius:50%;background:#bbd1e9;margin:6px 2px 0;flex-shrink:0}.ovactivity b{font-size:13px;font-weight:500}.ovactivity small{display:block;color:#8b929c;font-size:11px;margin-top:2px}.ovmembers{display:flex;align-items:center;gap:0;margin-top:12px}.ovsection h2{margin:0 0 8px;color:#fff;font-size:15px;font-weight:600}.ovaction{font-size:12px;color:#bbd1e9;background:none;padding:0}@media(max-width:700px){.overview{grid-template-columns:1fr;gap:0}.ovstats{gap:7px}.ovstat{padding:10px}.ovstat b{font-size:20px}}
+/* Keep the desktop Overview hierarchy intact inside the narrow mobile app frame. */
+#device.mobile .overview{grid-template-columns:minmax(0,1fr);gap:0;margin-top:14px}
+#device.mobile .ovcol{width:100%;min-width:0}
+#device.mobile .ovsection{padding:16px 0}
+#device.mobile .ovsection:first-child{padding-top:0}
+#device.mobile .ovfocus{padding:14px}
+#device.mobile .ovstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#device.mobile .ovstat{padding:10px 8px}
+#device.mobile .ovstat b{font-size:20px}
+#device.mobile .ovstat span{font-size:10px}
+#device.mobile .ovtask{gap:8px;padding:12px 0}
+#device.mobile .ovtask .ovpill{flex-shrink:0}
+#device.mobile .ovtask b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#device.mobile .ovmembers{margin-top:14px}
 </style></head><body>
 <div class="modes"><div class="seg" role="group" aria-label="Preview as"><button id="m-mobile" onclick="setMode('mobile')">Mobile app</button><button id="m-desktop" onclick="setMode('desktop')">Desktop</button></div></div>
 <div id="frame"><div id="device" class="mobile">
