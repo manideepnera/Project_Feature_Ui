@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tackle Projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#04090f;color:#fff;font:15px/1.45 Outfit,system-ui,sans-serif;color-scheme:dark}
+main{padding:20px 18px 40px}header{display:flex;gap:12px;align-items:center;margin-bottom:18px}h1{font-size:26px;font-weight:600;margin:0;flex:1}h2{font-size:12px;color:#8b929c;font-weight:500;margin:22px 0 8px}
+button,input,textarea,select{font:inherit;color:inherit}button{border:0;border-radius:12px;background:#171b24;padding:9px 14px;cursor:pointer}.primary,.on{background:#bbd1e9;color:#0b1420}
+.card{display:block;width:100%;text-align:left;background:#0e1319;border-radius:16px;padding:14px 16px;margin-bottom:10px}.muted{color:#8b929c;font-size:13px}
+input,textarea,select{width:100%;background:#0e1319;border:1px solid #1d232c;border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.warn{color:#e3b169;font-size:13px}.msg{background:#0e1319;border-radius:12px;padding:9px 12px;margin-bottom:6px}label.check{display:flex;gap:8px;margin:8px 0}label.check input{width:auto;margin:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.flex{display:flex;align-items:center;gap:14px}.grow{flex:1;min-width:0}.av{width:30px;height:30px;border-radius:50%;background:#bbd1e9;color:#0b1420;display:inline-grid;place-items:center;font-size:12px;font-weight:600;border:2px solid #0e1319;margin-right:-8px}
+.line{position:relative;display:flex;gap:14px;padding-bottom:14px}.line:before{content:"";position:absolute;left:20px;top:42px;bottom:0;width:1px;background:#222a35}.node{width:42px;height:42px;border-radius:50%;background:#171b24;display:grid;place-items:center;flex-shrink:0;z-index:1}.node.done{background:#bbd1e9;color:#0b1420}.line .card{margin:0}
+.msg{width:fit-content;max-width:85%;border-radius:4px 16px 16px 16px}.tabs{display:flex;justify-content:space-around;margin:16px 0}.tabs button{background:none;display:grid;justify-items:center;gap:4px;font-size:12px;color:#8b929c;padding:8px}.tabs .on{background:#171b24;color:#fff}
+.path{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;background:#04090f;padding:8px 0;margin-bottom:8px;color:#8b929c}.path button{background:#171b24;min-width:40px;height:40px;border-radius:20px;padding:0 6px;font-size:13px;flex-shrink:0}.path button:first-child{min-width:0;flex-shrink:1;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.path button[aria-current]{background:#bbd1e9;color:#0b1420}
+/* minimal */
+.card{background:none;padding:10px 0;margin:0;border-radius:0}.line .card{padding:2px 0 8px}.line{padding-bottom:10px}
+.tabs{justify-content:space-between;margin:12px 0 20px}.tabs button{display:flex;align-items:center;gap:6px;padding:8px 10px}.tabs button:not(.on) span{display:none}
+.node{width:34px;height:34px}.line:before{left:16px;top:34px}.node svg{width:16px;height:16px}
+input,textarea,select{background:none;border-width:0 0 1px;border-radius:0;padding:10px 0}h2{margin-top:28px}
+h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ibtn{position:relative;width:40px;height:40px;border-radius:20px;padding:0;display:grid;place-items:center;flex-shrink:0}.ibtn.on{background:#bbd1e9;color:#0b1420}
+.ibtn b{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;font-size:10px;font-weight:600;background:#bbd1e9;color:#0b1420;border-radius:8px;display:grid;place-items:center;border:2px solid #04090f;box-sizing:content-box}.ibtn.on b{background:#0b1420;color:#bbd1e9}
+.msg.me{margin-left:auto;background:#bbd1e9;color:#0b1420;border-radius:16px 4px 16px 16px}.msg .muted{font-size:11px}.msg.me .muted{color:#3b4b5e}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(400px,100%);background:#0b1017;z-index:21;display:flex;flex-direction:column;box-shadow:8px 0 32px rgba(0,0,0,.5)}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #1d232c}.dh b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.dbody{flex:1;overflow-y:auto;padding:14px 16px;overscroll-behavior:contain}
+.dfoot{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #1d232c}
+.compose{display:flex;gap:8px;align-items:center}.compose input{margin:0;flex:1}
+@media(prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(-28px);opacity:0}}}
+@media(max-width:640px){.drawer{width:100%;box-shadow:none}.scrim{display:none}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pc{aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;background:#0e1319;border-radius:20px;padding:16px;margin:0;overflow:hidden;text-align:left;transition:background .15s}
+.pc:hover{background:#131a22}.pc:focus-visible{outline:2px solid #bbd1e9}
+.pc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc .tag{font-size:11px;color:#8b929c;border:1px solid #1d232c;border-radius:10px;padding:2px 8px}
+.pc .ttl{font-size:19px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.pc .bar{height:4px;border-radius:2px;background:#1d232c;margin:6px 0 8px;overflow:hidden}.pc .bar i{display:block;height:100%;background:#bbd1e9;border-radius:2px}
+.pc .bot{display:flex;justify-content:space-between;align-items:center;padding-right:8px}
+.pc .muted{font-size:12px}
+.two{display:flex;gap:8px}.two button{flex:1}.dfoot .warn{margin-top:8px}.item{border-bottom:1px solid #1d232c}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.ovc{background:#0b1017;width:min(780px,100%);height:min(88vh,100%);display:flex;flex-direction:column;border-radius:16px;overflow:hidden}
+.ovb{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column}.ovb textarea{flex:1;min-height:40vh;resize:none}.ovb img{max-width:100%;display:block}
+.stage{position:relative;align-self:flex-start;max-width:100%;line-height:0}.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.prev{width:100%;flex:1;min-height:60vh;border:0;background:#fff}.sw{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid transparent}.sw.on,.tl.on{outline:2px solid #bbd1e9}
+@media(max-width:640px){.ov{padding:0}.ovc{width:100%;height:100%;border-radius:0}}
+/* ---- mode switch + device frames ---- */
+body{min-height:100dvh}
+.modes{display:flex;justify-content:center;padding:12px 12px 10px}
+.seg{display:inline-flex;gap:2px;background:#0e1319;border-radius:20px;padding:4px}
+.seg button{background:none;border-radius:16px;padding:7px 16px;color:#8b929c;font-size:14px}.seg .on{background:#bbd1e9;color:#0b1420}
+#frame{display:grid;place-items:center;padding:0 12px 12px}
+#device{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#04090f;min-width:0}
+#shell{flex:1;min-height:0;display:flex}
+#app{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain}
+#side,.sbar,.isl,.home,.wbar{display:none}
+.bnav:empty{display:none}
+#device #panel:empty{display:none!important}
+.sp{display:block;width:100%;text-align:left;background:none;border-radius:12px;padding:10px;margin-bottom:2px}
+.sp:hover{background:#0e1319}.sp.cur{background:#171b24}.sp b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand{font-weight:600;font-size:18px;padding:0 10px 14px}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;color:#8b929c;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bnav{display:flex;border-top:1px solid #1d232c;background:#070c12;padding:6px 6px 2px;flex-shrink:0}
+.bnav button{flex:1;background:none;display:grid;justify-items:center;gap:3px;font-size:11px;color:#8b929c;padding:7px 0;border-radius:12px}
+.bnav button.on{background:none;color:#bbd1e9}
+/* mobile app */
+#device.mobile{width:390px;height:min(844px,calc(100dvh - 76px));border:10px solid #1a1f27;border-radius:50px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#device.mobile .sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 0;height:44px;font-size:14px;font-weight:600;flex-shrink:0}
+.sr{display:flex;gap:6px;align-items:center}
+.sig{display:flex;gap:2px;align-items:flex-end;height:11px}.sig i{width:3px;background:#fff;border-radius:1px}.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:11px}
+.bat{width:22px;height:11px;border:1.5px solid #8b929c;border-radius:4px;position:relative}.bat:after{content:"";position:absolute;inset:1.5px;background:#fff;border-radius:2px}
+#device.mobile .isl{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:28px;border-radius:16px;background:#000;z-index:40}
+#device.mobile .home{display:block;flex-shrink:0;height:22px;position:relative}
+#device.mobile .home:after{content:"";position:absolute;left:50%;bottom:7px;width:128px;height:4px;margin-left:-64px;border-radius:2px;background:#fff;opacity:.7}
+#device.mobile #app{padding:6px 16px 24px}
+#device.mobile .path{display:none}
+#device.mobile h1{font-size:24px}
+#device.mobile input,#device.mobile textarea,#device.mobile select{font-size:16px}
+#device.mobile #panel{position:absolute;inset:0;pointer-events:none;z-index:20}
+#device.mobile .scrim{display:block;position:absolute;pointer-events:auto}
+#device.mobile .drawer{position:absolute;top:auto;left:0;right:0;bottom:0;width:100%;height:78%;border-radius:22px 22px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.5);pointer-events:auto}
+#device.mobile .drawer:before{content:"";width:36px;height:4px;border-radius:2px;background:#2a323d;margin:8px auto 0;flex-shrink:0}
+#device.mobile .dfoot{padding-bottom:22px}
+#device.mobile .ov{position:absolute;padding:44px 0 0}
+#device.mobile .ovc{width:100%;height:100%;border-radius:0}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){#device.mobile .drawer{animation:up .2s ease-out}}
+@media(max-width:500px){#frame{padding:0}#device.mobile{width:100%;height:calc(100dvh - 58px);border:0;border-radius:0;box-shadow:none}#device.mobile .sbar,#device.mobile .isl,#device.mobile .home{display:none}#device.mobile .ov{padding-top:0}}
+/* desktop */
+#device.desktop{width:min(1280px,100%);height:calc(100dvh - 76px);border:1px solid #1d232c;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#device.desktop .wbar{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#070c12;border-bottom:1px solid #1d232c;flex-shrink:0;font-size:12px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#2a323d}
+#device.desktop #side{display:block;width:264px;flex-shrink:0;border-right:1px solid #1d232c;background:#070c12;padding:18px 12px;overflow-y:auto}
+#device.desktop #app{padding:28px 32px 48px}
+.in{max-width:880px;margin:0 auto}
+#device.desktop .path:has(button:only-child){display:none}
+#device.desktop .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+#device.desktop .tabs{justify-content:flex-start;gap:6px}
+#device.desktop .tabs button:not(.on) span{display:inline}
+#device.desktop #panel{width:380px;flex-shrink:0;border-left:1px solid #1d232c;display:flex;background:#0b1017}
+#device.desktop .scrim{display:none}
+#device.desktop .drawer{position:static;width:100%;height:100%;min-height:0;box-shadow:none;animation:none}
+#device.desktop .ov{position:absolute}
+@media(max-width:860px){#device.desktop #side{display:none}#device.desktop #panel{width:320px}}
+</style></head><body>
+<div class="modes"><div class="seg" role="group" aria-label="Preview as"><button id="m-mobile" onclick="setMode('mobile')">Mobile app</button><button id="m-desktop" onclick="setMode('desktop')">Desktop</button></div></div>
+<div id="frame"><div id="device" class="mobile">
+<div class="isl"></div>
+<div class="sbar"><span>9:41</span><span class="sr"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+<div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="muted">Tackle</span></div>
+<div id="shell"><aside id="side"></aside><main id="app"></main><div id="panel"></div></div>
+<nav id="tabbar" class="bnav" aria-label="Project sections"></nav>
+<div class="home"></div>
+<div id="overlay"></div>
+</div></div>
+<script>
+const IC={Overview:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',Tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/>',Journey:'<path d="M3 12h4l3 7 4-14 3 7h4"/>',Chat:'<path d="M4 5h16v11H9l-5 4z"/>',Members:'<circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',Media:'<path d="M3 6h6l2 2h10v11H3z"/>',bolt:'<path d="m13 3-8 11h6l-1 7 9-12h-6z"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`,av=m=>`<span class="av">${esc((String(m).replace('@','')[0]||'?').toUpperCase())}</span>`;
+const line=(node,done,body)=>`<div class="line"><div class="node ${done?'done':''}">${node}</div><div class="grow">${body}</div></div>`;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DIR={'@asha':'Asha','@ravi':'Ravi','@meera':'Meera','@kiran':'Kiran','@member_a':'Member A','@member_b':'Member B'}; // sample Tackle directory; swap for a real lookup
+const parseIds=s=>{const ok=[],bad=[];for(const x of s.split(/[,\s]+/).filter(Boolean)){const id=x.toLowerCase();if(/^@[a-z0-9_.]{3,20}$/.test(id)&&DIR[id]){if(!ok.includes(id))ok.push(id)}else bad.push(x)}return{ok,bad}};
+const badMsg=b=>`Not valid Tackle IDs: ${b.join(', ')}. Use IDs like @asha.`;
+const task=(name,desc='',notes='',who='You',when='')=>({name,desc,notes,who,when,people:[who],subs:[],chat:[],notes:[],files:[],work:[],remind:false,done:false});
+const projects=[
+{title:'Tackle App Building',vis:'Private',type:'Solo',time:'On the go',members:['You'],chat:[],tasks:[task('Project set-up','','Theme set-up, fix the error related to reanimated','You','Dec 5, 12:37 AM'),task('Theme set-up')]},
+{title:'Group project example',vis:'Private',type:'Group',time:'Deadline: Jan 15, 2027',members:['You','@member_a','@member_b'],chat:[],tasks:[task('First task','','','@member_a')]}];
+const june={title:'June AI',vis:'Private',type:'Solo',time:'Deadline: Jan 15, 2027',members:['Manideep Nera'],chat:[],tasks:[
+task('Define project scope','','','You','Dec 12'),task('Evaluate local language models','','','You','Dec 19'),task('Implement retrieval pipeline','','','You','Due Dec 24'),task('Design memory architecture','','','You','Due Dec 27'),task('Prepare evaluation dataset','Collect sample prompts and expected outputs.')],
+log:[['Project created','Dec 10'],['Initial research completed','Dec 14'],['Architecture direction selected','Dec 17'],['Retrieval pipeline underway','Dec 21']],notes:[{title:'System architecture',body:'',at:'Dec 10'},{title:'Research references',body:'6 links to review.',at:'Dec 14'}],files:[]};
+june.tasks[0].done=june.tasks[1].done=true;projects.unshift(june);
+projects.forEach(p=>{p.log=p.log||[];p.notes=p.notes||[];p.files=p.files||[]});
+const note=(p,x)=>p.log.push([x,stamp()]);
+const events=l=>l.slice().reverse().map((e,i)=>line(ic('Journey'),!i,`<b>${esc(e[0])}</b><div class="muted">${e[1]}</div>`)).join('')||'<div class="muted">Nothing logged yet.</div>';
+let view={s:'list'},draft,TB='',mode='mobile';
+try{mode=localStorage.getItem('tk-mode')==='desktop'?'desktop':'mobile'}catch(e){}
+function setMode(m){mode=m;try{localStorage.setItem('tk-mode',m)}catch(e){}view.panel=null;view.ed=null;render()}
+const go=v=>{view=v;render();$('app').scrollTop=0};
+function renderSide(){const s=$('side');if(mode!=='desktop'){s.innerHTML='';return}
+s.innerHTML=`<div class="brand">Tackle</div><button class="sp ${view.s==='list'?'cur':''}" onclick="go({s:'list'})"><b>All projects</b></button><div class="sh"><span>Projects</span>${btn('＋ New','newProject()','primary')}</div>`+projects.map((p,i)=>`<button class="sp ${view.p===i&&view.s!=='list'?'cur':''}" onclick="go({s:'project',p:${i},tab:'Overview'})"><b>${esc(p.title)}</b><span class="muted">${p.type} · ${esc(p.time)}</span></button>`).join('')}
+const P=()=>projects[view.p];
+const T=()=>{const t=P().tasks[view.t];return view.u==null?t:t.subs[view.u]};
+const btn=(label,js,cls='')=>`<button class="${cls}" onclick="${js}">${label}</button>`;
+const head=(title,back,extra='')=>`<header>${back?btn('‹',back):''}<h1>${esc(title)}</h1>${extra}</header>`;
+const chips=(key,list)=>`<div class="row">${list.map(v=>btn(v,`keep();draft.${key}='${v}';render()`,draft[key]===v?'on':'')).join('')}</div>`;
+const msgs=c=>c.map(m=>`<div class="msg ${(m.by||'You')==='You'?'me':''}">${esc(m.text)}<div class="muted">${esc(m.by||'You')}${m.at?' · '+esc(m.at):''}</div></div>`).join('')||'<div class="muted">No messages yet.</div>';
+const dock=(o,chat=true)=>(chat?`<button class="ibtn ${view.panel==='chat'?'on':''}" aria-label="Open chat" onclick="openPanel('chat')">${ic('Chat')}${o.chat.length?`<b>${o.chat.length}</b>`:''}</button>`:'')+`<button class="ibtn ${view.panel==='media'?'on':''}" aria-label="Open media" onclick="openPanel('media')">${ic('Media')}${o.notes.length+o.files.length?`<b>${o.notes.length+o.files.length}</b>`:''}</button>`;
+const caution=s=>P().type==='Group'?`<div class="warn">${s==='task'?'People on this task can download what you upload.':'All project members can download what you upload.'} Check files before sharing.</div>`:'';
+
+function render(){
+let h='';TB='';$('device').className=mode;$('m-mobile').className=mode==='mobile'?'on':'';$('m-desktop').className=mode==='desktop'?'on':'';
+if(view.s==='list'){
+h=head('Projects','',btn('＋ New','newProject()','primary'))+`<div class="grid">${projects.map((p,i)=>{const n=p.tasks.length,d=p.tasks.filter(t=>t.done).length;return `<button class="pc" onclick="go({s:'project',p:${i},tab:'Overview'})"><div class="top"><span class="tag">${p.type}</span><span class="muted">${esc(p.vis)}</span></div><div class="ttl">${esc(p.title)}</div><div><div class="muted">${esc(p.time)}</div><div class="bar" role="img" aria-label="${d} of ${n} tasks done"><i style="width:${n?Math.round(d/n*100):0}%"></i></div><div class="bot"><span class="muted">${d}/${n} tasks</span><div>${p.members.slice(0,3).map(av).join('')}</div></div></div></button>`}).join('')}</div>`;
+}
+if(view.s==='new'){
+const d=draft;
+h=head('New project',"go({s:'list'})")+`<input id="title" placeholder="Project title" value="${esc(d.title)}"><h2>Visibility</h2>${chips('vis',['Private','Public'])}<h2>Type</h2>${chips('type',['Solo','Group'])}<h2>Timeline</h2>${chips('time',['On the go','Deadline','Period'])}<br>`;
+if(d.time==='Period')h+=`<div class="muted">Start</div><input type="date" id="start" value="${d.start}">`;
+if(d.time!=='On the go')h+=`<div class="muted">${d.time==='Period'?'End':'Due'}</div><input type="date" id="end" value="${d.end}">`;
+if(d.type==='Group')h+=`<h2>Project lead</h2><input id="lead" value="${esc(d.lead)}"><h2>Other members</h2><div class="muted">Tackle IDs only, separated by commas</div><input id="people" placeholder="@asha, @ravi" value="${esc(d.people)}">`;
+h+=`<div id="err" class="warn"></div>`+btn('Create project','create()','primary');
+}
+if(view.s==='project'){
+const p=P(),group=p.type==='Group';
+h=head(p.title,"go({s:'list'})",dock(p,group))+`<div class="muted">${p.type} · ${esc(p.time)}${group?' · Lead: '+esc(p.members[0]):''}</div><br>`;
+const tabs=['Overview','Tasks','Journey',...(group?['Members']:[])].map(n=>btn(ic(n)+'<span>'+n+'</span>',`view.tab='${n}';render()`,view.tab===n?'on':'')).join('');
+if(mode==='mobile')TB=tabs;else h+=`<div class="tabs">${tabs}</div>`;
+if(view.tab==='Overview'){const n=p.tasks.length,next=p.tasks.find(t=>!t.done);
+h+=`<div class="muted">Next up</div><b>${next?esc(next.name):n?'All tasks done':'Add your first task'}</b>`}
+if(view.tab==='Journey')h+=events(p.log);
+if(view.tab==='Tasks')h+=p.tasks.map((t,i)=>line(ic(t.done?'Tasks':'bolt'),t.done,`<button class="card flex" ${t.subs.length?`aria-expanded="${!!t.open}"`:''} onclick="press(${i})"><div class="grow"><b>${esc(t.name)}</b><div class="muted">${esc(t.when||'Anytime')}</div></div>${group?av(t.who):''}${t.subs.length?`<span class="muted">${t.subs.length} ${t.open?'▴':'▾'}</span>`:''}</button>`+(t.open&&t.subs.length?t.subs.map((x,j)=>`<button class="card" onclick="go({s:'task',p:${view.p},t:${i},u:${j}})">${x.done?'✓ ':'○ '}${esc(x.name)}</button>`).join('')+btn('Open task',`go({s:'task',p:${view.p},t:${i}})`):''))).join('')+'<br>'+btn('＋ Add task',`go({s:'add',p:${view.p}})`,'primary');
+if(view.tab==='Members')h+=p.members.map((m,i)=>`<div class="card flex">${av(m)}<div class="grow">${esc(m)}${DIR[m]?` <span class="muted">${esc(DIR[m])}</span>`:''}</div><div class="muted">${i?'Member':'Project lead'}</div></div>`).join('')+`<input id="name" placeholder="Tackle ID, e.g. @asha"><div id="err" class="warn"></div>`+btn('Add member','addMember()','primary');
+}
+if(view.s==='task'){
+const p=P(),t=T(),sub=view.u!=null,group=p.type==='Group';
+h=head(t.name,sub?`go({s:'task',p:${view.p},t:${view.t}})`:`go({s:'project',p:${view.p},tab:'Tasks'})`,dock(t,group));
+h+=`<div class="row">${btn(t.done?'✓ Done':'Mark done','toggle()',t.done?'on':'')}</div>`;
+if(t.desc)h+=`<div class="muted">${esc(t.desc)}</div>`;
+if(group)h+=`<h2>People on this task</h2><div class="row">${t.people.map(av).join('')}<span class="muted" style="margin-left:14px">${t.people.map(esc).join(', ')}</span></div><select aria-label="Add a person to this task" onchange="addPerson(this.value)"><option value="">Add a project member…</option>${p.members.filter(m=>!t.people.includes(m)).map(m=>`<option>${esc(m)}</option>`).join('')}</select><div class="muted">Chat and media (the icons at the top) are only for people on this task.</div>`;
+h+=`<h2>Work done</h2>${t.work.map(w=>`<div class="msg">${esc(w[0])}<div class="muted">${w[1]}</div></div>`).join('')||'<div class="muted">Nothing added yet.</div>'}<input id="work" placeholder="What did you do?">${btn('Add','addWork()')}`;
+if(!sub)h+=`<h2>Sub-tasks</h2>${t.subs.map((x,j)=>`<button class="card" onclick="go({s:'task',p:${view.p},t:${view.t},u:${j}})">${x.done?'✓ ':'○ '}${esc(x.name)}</button>`).join('')}${btn('＋ Add sub-task',`go({s:'add',p:${view.p},t:${view.t}})`)}`;
+}
+if(view.s==='add'){
+const p=P(),group=p.type==='Group',sub=view.t!=null;
+h=head(sub?'New sub-task':'New task',sub?`go({s:'task',p:${view.p},t:${view.t}})`:`go({s:'project',p:${view.p},tab:'Tasks'})`)+`<input id="name" placeholder="Name"><textarea id="desc" rows="2" placeholder="Description"></textarea><div class="row">${btn('🎙 Voice',"this.textContent='Voice not connected yet'")}${btn('✦ Rephrase with AI',"this.textContent='AI not connected yet'")}</div>`;
+if(group)h+=`<h2>Assign to</h2><select id="who">${p.members.map(m=>`<option>${esc(m)}</option>`).join('')}</select>`;
+h+=`<h2>Task media</h2><input type="file" id="file" aria-label="Upload media">${caution('task')}`;
+if(!group)h+=`<h2>Notes for future</h2><textarea id="notes" rows="2"></textarea><label class="check"><input type="checkbox" id="remind">Remind me for the next task</label>`;
+h+=`<div id="err" class="warn"></div>`+btn('Create','saveTask()','primary');
+}
+if(view.p!=null&&(view.s==='project'||view.s==='task')){
+const c=[[esc(P().title),`go({s:'project',p:${view.p},tab:'Tasks'})`]];
+if(view.s==='task'){c.push(['T'+(view.t+1),`go({s:'task',p:${view.p},t:${view.t}})`]);if(view.u!=null)c.push(['sT'+(view.u+1),'render()'])}
+h=`<nav class="path" aria-label="You are here">${c.map((x,i)=>`<button ${i===c.length-1?'aria-current="page"':''} onclick="${x[1]}">${x[0]}</button>`).join('<span>→</span>')}</nav>`+h}
+$('app').innerHTML=`<div class="in">${h}</div>`;$('tabbar').innerHTML=TB;renderSide();renderPanel();renderOverlay();
+}
+function newProject(){draft={title:'',vis:'Private',type:'Solo',time:'On the go',start:'',end:'',lead:'You',people:''};go({s:'new'})}
+function keep(){for(const k of ['title','start','end','lead','people'])if($(k))draft[k]=$(k).value}
+function create(){keep();const d=draft,group=d.type==='Group';
+const ids=group?parseIds(d.people):{ok:[],bad:[]};
+const fail=!d.title.trim()?'Add a project title.':group&&!d.lead.trim()?'A group project needs a lead.':d.time!=='On the go'&&!d.end?'Pick a date.':d.time==='Period'&&(!d.start||d.start>d.end)?'Pick a start date before the end date.':ids.bad.length?badMsg(ids.bad):'';
+if(fail){$('err').textContent=fail;return}
+const lead=group?d.lead.trim():'You';
+projects.push({title:d.title.trim(),vis:d.vis,type:d.type,time:d.time==='On the go'?d.time:d.time==='Deadline'?'Deadline: '+d.end:d.start+' to '+d.end,members:[lead,...ids.ok.filter(x=>x!==lead)],chat:[],tasks:[],notes:[],files:[],log:[['Project created',stamp()]]});
+go({s:'project',p:projects.length-1,tab:'Overview'})}
+const stamp=()=>new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function press(i){const t=P().tasks[i];if(t.subs.length){t.open=!t.open;render()}else go({s:'task',p:view.p,t:i})}
+function saveTask(){const n=$('name').value.trim();if(!n){$('err').textContent='Add a name.';return}
+const sub=view.t!=null,x=task(n,$('desc').value.trim(),$('notes')?$('notes').value.trim():'',$('who')?$('who').value:P().members[0],stamp());
+x.remind=!!($('remind')&&$('remind').checked);const m=$('file').files[0];if(m)x.files.push(mkFile(m));
+if(sub){const t=P().tasks[view.t];t.subs.push(x);t.open=true;note(P(),'Sub-task added: '+n);go({s:'task',p:view.p,t:view.t})}else{P().tasks.push(x);note(P(),'Task added: '+n);go({s:'project',p:view.p,tab:'Tasks'})}}
+const obj=()=>view.s==='task'?T():P();
+const textish=f=>/^text\//.test(f.type||'')||/\.(txt|md|csv|json|log)$/i.test(f.name||'');
+const kind=f=>(f.type||'').startsWith('image/')?'Image':f.type==='application/pdf'?'PDF':textish(f)?'Text file':f.type||'File';
+function mkFile(f){const r={name:f.name,type:f.type,size:f.size,url:URL.createObjectURL(f),text:null};if(textish(f)&&f.text)f.text().then(t=>{r.text=t;if(view.ed)renderOverlay()});return r}
+const mediaBody=o=>`<h2 style="margin-top:0">Notes</h2>${o.notes.map((n,i)=>`<button class="card item" onclick="openEd('note',${i})"><b>${esc(n.title||'Untitled note')}</b><div class="muted">${esc(n.at||'')} · ${esc((n.body||'No text yet').slice(0,70))}</div></button>`).join('')||'<div class="muted">No notes yet.</div>'}<h2>Imported files</h2>${o.files.map((f,i)=>`<button class="card item" onclick="openEd('file',${i})"><b>${esc(f.name)}</b><div class="muted">${esc(kind(f))} · ${Math.max(1,Math.round(f.size/1024))} KB${f.edited?' · edited':''}</div></button>`).join('')||'<div class="muted">Nothing imported yet.</div>'}`;
+function importFiles(el){const o=obj(),fs=[...el.files];if(!fs.length)return;fs.forEach(f=>o.files.push(mkFile(f)));note(P(),(view.s==='task'?T().name:P().title)+': imported '+fs.map(f=>f.name).join(', '));el.value='';render()}
+function newNote(){const o=obj();o.notes.push({title:'',body:'',at:stamp()});note(P(),'Note created in '+(view.s==='task'?T().name:P().title));openEd('note',o.notes.length-1)}
+let ink={c:'#ff5a5a',tool:'pen',strokes:[]};
+function openEd(k,i){view.ed={k,i};ink={c:'#ff5a5a',tool:'pen',strokes:[]};render();if(k==='note'){const t=$('ntitle');if(t)t.focus()}}
+function closeEd(){const e=view.ed;if(e&&e.k==='file'){const f=obj().files[e.i];if(f&&f.dirty){f.url=URL.createObjectURL(new Blob([f.text],{type:f.type||'text/plain'}));f.dirty=false;f.edited=true}}view.ed=null;render()}
+function setNote(k,v){const n=obj().notes[view.ed.i];n[k]=v;n.at=stamp()}
+function setText(v){const f=obj().files[view.ed.i];f.text=v;f.dirty=true}
+function del(b){if(b.dataset.s){const e=view.ed;obj()[e.k==='note'?'notes':'files'].splice(e.i,1);view.ed=null;render()}else{b.dataset.s=1;b.textContent='Tap again to delete'}}
+function setInk(c,t,b){if(c)ink.c=c;ink.tool=t;document.querySelectorAll('.tl').forEach(x=>x.classList.toggle('on',x===b))}
+function undoInk(){ink.strokes.pop();paint()}
+function paintInk(x,w){const k=w/800;for(const s of ink.strokes){x.strokeStyle=x.fillStyle=s.c;x.lineCap=x.lineJoin='round';if(s.t==='pen'){x.lineWidth=4*k;x.beginPath();s.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));if(s.pts.length===1)x.lineTo(s.pts[0][0]+.1,s.pts[0][1]);x.stroke()}else{x.font=28*k+'px sans-serif';x.fillText(s.s,s.p[0],s.p[1])}}}
+function paint(){const cv=$('ecv');if(!cv)return;const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);paintInk(x,cv.width)}
+function initInk(){const img=$('eimg'),cv=$('ecv');if(!img||!cv)return;const start=()=>{cv.width=img.naturalWidth;cv.height=img.naturalHeight;paint()};img.complete&&img.naturalWidth?start():img.onload=start;
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};let cur=null;
+cv.onpointerdown=e=>{const p=pt(e);if(ink.tool==='text'){const t=prompt('Text to add');if(t){ink.strokes.push({t:'text',c:ink.c,p,s:t});paint()}return}cur={t:'pen',c:ink.c,pts:[p]};ink.strokes.push(cur);cv.setPointerCapture(e.pointerId);paint()};
+cv.onpointermove=e=>{if(cur){cur.pts.push(pt(e));paint()}};cv.onpointerup=cv.onpointercancel=()=>{cur=null}}
+function saveImg(){const f=obj().files[view.ed.i],img=$('eimg'),cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;const x=cv.getContext('2d');x.drawImage(img,0,0);paintInk(x,cv.width);cv.toBlob(b=>{f.orig=f.orig||f.url;f.url=URL.createObjectURL(b);f.type='image/png';f.edited=true;ink.strokes=[];render()},'image/png')}
+function revertImg(){const f=obj().files[view.ed.i];f.url=f.orig;f.orig=null;f.edited=false;ink.strokes=[];render()}
+const imgEd=f=>`<div class="row" style="margin-bottom:10px">${['#ff5a5a','#ffd24a','#4ade80','#ffffff'].map((c,i)=>`<button class="sw tl ${i?'':'on'}" style="background:${c}" aria-label="Pen ${c}" onclick="setInk('${c}','pen',this)"></button>`).join('')}${btn('T',"setInk(null,'text',this)",'tl')}${btn('Undo','undoInk()')}${btn('Save edit','saveImg()','primary')}${f.orig?btn('Revert','revertImg()'):''}</div><div class="stage"><img id="eimg" src="${f.url}" alt="${esc(f.name)}"><canvas id="ecv"></canvas></div><div class="muted" style="margin-top:8px">Draw or add text over the image, then tap Save edit.</div>`;
+function renderOverlay(){const el=$('overlay'),e=view.ed;if(!(e&&view.panel==='media'&&(view.s==='task'||view.s==='project'))){el.innerHTML='';return}
+const o=obj(),it=e.k==='note'?o.notes[e.i]:o.files[e.i];if(!it){view.ed=null;el.innerHTML='';return}
+let title,body,t=it.type||'';
+if(e.k==='note'){title='Note';body=`<input id="ntitle" placeholder="Title" aria-label="Note title" value="${esc(it.title)}" oninput="setNote('title',this.value)"><textarea id="nbody" placeholder="Write or rewrite here…" aria-label="Note text" oninput="setNote('body',this.value)">${esc(it.body)}</textarea><div class="row">${btn('✦ Rewrite with AI',"this.textContent='AI not connected yet'")}</div>`}
+else{title=it.name;body=t.startsWith('image/')?imgEd(it):textish(it)?(it.text==null?'<div class="muted">Loading…</div>':`<textarea aria-label="Edit file text" oninput="setText(this.value)">${esc(it.text)}</textarea>`):t==='application/pdf'?`<iframe class="prev" src="${it.url}" title="${esc(it.name)}"></iframe><div class="muted">Markup is available for images and text files.</div>`:t.startsWith('video/')?`<video class="prev" controls src="${it.url}"></video>`:t.startsWith('audio/')?`<audio controls src="${it.url}"></audio>`:`<div class="muted">No preview for this file type.</div><a href="${it.url}" download="${esc(it.name)}">Download ${esc(it.name)}</a>`}
+el.innerHTML=`<div class="ov" onclick="if(event.target===this)closeEd()"><div class="ovc" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="dh"><div class="grow"><b>${esc(title)}</b><div class="muted">${e.k==='note'?'Saved automatically':'Imported file'}</div></div>${btn('✕','closeEd()')}</div><div class="ovb">${body}</div><div class="dfoot two">${btn('Delete','del(this)')}${btn('Done','closeEd()','primary')}</div></div></div>`;
+if(t.startsWith('image/'))initInk()}
+function openPanel(k){view.panel=(mode==='desktop'&&view.panel===k)?null:k;if(!view.panel)view.ed=null;render()}
+function closePanel(){view.panel=null;view.ed=null;render()}
+function sendPanel(){const x=$('ptext').value.trim();if(!x)return;(view.s==='task'?T():P()).chat.push({text:x,by:'You',at:stamp()});render();const i=$('ptext');if(i)i.focus()}
+function renderPanel(){const el=$('panel'),k=view.panel,ok=k&&(view.s==='project'||view.s==='task');
+if(!ok){el.innerHTML='';return}
+const task=view.s==='task',o=task?T():P(),group=P().type==='Group',chat=k==='chat',name=task?o.name:o.title;
+const scope=chat?(task?(group?'Only people on this task can see this chat.':'Messages for this task.'):'Everyone in this project can see this chat.'):(task?(group?'Only people on this task can see these files.':'Files for this task.'):'Common to every task in this project.');
+const body=chat?msgs(o.chat):mediaBody(o);
+const foot=chat?`<div class="compose"><input id="ptext" placeholder="Message" aria-label="Message" onkeydown="if(event.key==='Enter')sendPanel()">${btn('Send','sendPanel()','primary')}</div>`:`<div class="two">${btn('＋ Create note','newNote()','primary')}${btn('⤓ Import',"$('imp').click()")}</div><input id="imp" type="file" multiple hidden onchange="importFiles(this)">${caution(task?'task':'')}`;
+const mob=mode==='mobile';el.innerHTML=(mob?'<div class="scrim" onclick="closePanel()"></div>':'')+`<aside class="drawer" role="${mob?'dialog':'complementary'}" ${mob?'aria-modal="true"':''} aria-label="${chat?'Chat':'Media'} for ${esc(name)}"><div class="dh"><div class="grow"><b>${chat?'Chat':'Media'} · ${esc(name)}</b><div class="muted">${scope}</div></div>${btn('✕','closePanel()')}</div><div class="dbody" id="dbody">${body}</div><div class="dfoot">${foot}</div></aside>`;
+const b=$('dbody');if(chat)b.scrollTop=b.scrollHeight}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(view.ed)closeEd();else if(view.panel)closePanel()}});
+function addWork(){const w=$('work').value.trim();if(w){T().work.push([w,stamp()]);note(P(),T().name+': '+w);render()}}
+function toggle(){const t=T();t.done=!t.done;note(P(),(t.done?'Completed: ':'Reopened: ')+t.name);render()}
+function addMember(){const r=parseIds($('name').value);if(!r.ok.length&&!r.bad.length)return;if(r.bad.length){$('err').textContent=badMsg(r.bad);return}
+r.ok.filter(x=>!P().members.includes(x)).forEach(x=>{P().members.push(x);note(P(),'Member added: '+x)});render()}
+function addPerson(v){if(v&&!T().people.includes(v)){T().people.push(v);note(P(),v+' added to '+T().name);render()}}
+render();
+</script></body></html>
