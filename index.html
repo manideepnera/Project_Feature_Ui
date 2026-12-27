@@ -275,7 +275,7 @@ function newProject(){draft={title:'',vis:'Private',type:'Solo',time:'On the go'
 function keep(){for(const k of ['title','start','end','lead','people'])if($(k))draft[k]=$(k).value}
 function projectFlow(){return ['details','visibility','type','timeline',...(draft.time==='On the go'?[]:['dates']),...(draft.type==='Group'?['group']:[]),'review']}
 function choiceCards(key,items){return '<div class="choice-list">'+items.map(([value,desc])=>'<button class="choice-card '+(draft[key]===value?'selected':'')+'" onclick="projectChoice(&quot;'+key+'&quot;,&quot;'+value+'&quot;)"><span><b>'+value+'</b><small>'+desc+'</small></span><span class="choice-check">'+(draft[key]===value?'✓':'')+'</span></button>').join('')+'</div>'}
-function projectChoice(key,value){keep();draft[key]=value;const flowStep={vis:'visibility',type:'type',time:'timeline'}[key]||key;draft.step=projectFlow().indexOf(flowStep)+1;render()}
+function projectChoice(key,value){keep();draft[key]=value;render()}
 function projectNext(){keep();const step=projectFlow()[draft.step];let error='';
 if(step==='details'&&!draft.title.trim())error='Give your project a name to continue.';
 if(step==='dates'&&(!draft.end||(draft.time==='Period'&&(!draft.start||draft.start>draft.end))))error=draft.time==='Period'?'Choose a valid start and end date.':'Choose a due date.';
