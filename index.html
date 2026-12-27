@@ -123,6 +123,35 @@ body{min-height:100dvh}
 #device.mobile .ovtask .ovpill{flex-shrink:0}
 #device.mobile .ovtask b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #device.mobile .ovmembers{margin-top:14px}
+
+/* Guided project creation */
+.create-flow{max-width:620px;margin:10px auto 36px}
+.flow-top{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
+.flow-track{height:3px;background:#1d232c;border-radius:4px;overflow:hidden;margin-bottom:30px}
+.flow-track i{display:block;height:100%;background:#bbd1e9;border-radius:4px;transition:width .2s ease}
+.flow-intro{margin:0 0 24px}
+.flow-intro h2{font-size:23px;line-height:1.25;letter-spacing:-.02em;color:#fff;font-weight:600;margin:0 0 8px}
+.flow-intro p{margin:0;color:#8b929c;font-size:14px}
+.flow-label{display:block;color:#c4cbd5;font-size:13px;margin:18px 0 8px}
+.create-flow input{background:#0e1319;border:1px solid #252d38;border-radius:12px;padding:14px 13px;margin-bottom:10px}
+.flow-help{margin:-3px 0 8px}
+.choice-list{display:grid;gap:10px}
+.choice-card{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:16px;background:#0e1319;border:1px solid #1d232c;border-radius:14px;transition:border-color .15s,background .15s}
+.choice-card:hover,.choice-card:focus-visible{border-color:#667d98;background:#111923;outline:none}
+.choice-card.selected{border-color:#bbd1e9;background:#121c28}
+.choice-card b{display:block;font-size:15px;font-weight:600}
+.choice-card small{display:block;color:#8b929c;font-size:12px;margin-top:3px}
+.choice-check{width:20px;height:20px;border:1px solid #465363;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:#0b1420}
+.choice-card.selected .choice-check{background:#bbd1e9;border-color:#bbd1e9}
+.review-card{background:#0e1319;border:1px solid #1d232c;border-radius:14px;padding:16px}
+.review-name{font-size:18px;font-weight:600;margin-bottom:14px;overflow-wrap:anywhere}
+.review-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid #1d232c;font-size:13px}
+.review-row span{color:#8b929c}.review-row b{text-align:right;font-weight:500;overflow-wrap:anywhere}
+.flow-error{margin-top:12px;min-height:18px}
+.flow-actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid #1d232c}
+.flow-actions button{min-width:104px}
+.flow-actions .flow-next{margin-left:auto}
+@media(max-width:640px){.create-flow{margin:6px 0 30px}.flow-track{margin-bottom:26px}.flow-intro h2{font-size:22px}.choice-card{padding:15px}.flow-actions{position:sticky;bottom:0;background:#04090f;padding:14px 0 calc(12px + env(safe-area-inset-bottom,0px));}}
 </style></head><body>
 <div class="modes"><div class="seg" role="group" aria-label="Preview as"><button id="m-mobile" onclick="setMode('mobile')">Mobile app</button><button id="m-desktop" onclick="setMode('desktop')">Desktop</button></div></div>
 <div id="frame"><div id="device" class="mobile">
@@ -194,12 +223,20 @@ if(view.s==='list'){
 h=head('Projects','',btn('＋ New','newProject()','primary'))+`<div class="grid">${projects.map((p,i)=>{const n=p.tasks.length,d=p.tasks.filter(t=>t.done).length;return `<button class="pc" onclick="go({s:'project',p:${i},tab:'Overview'})"><div class="top"><span class="tag">${p.type}</span><span class="muted">${esc(p.vis)}</span></div><div class="ttl">${esc(p.title)}</div><div><div class="muted">${esc(p.time)}</div><div class="bar" role="img" aria-label="${d} of ${n} tasks done"><i style="width:${n?Math.round(d/n*100):0}%"></i></div><div class="bot"><span class="muted">${d}/${n} tasks</span><div>${p.members.slice(0,3).map(av).join('')}</div></div></div></button>`}).join('')}</div>`;
 }
 if(view.s==='new'){
-const d=draft;
-h=head('New project',"go({s:'list'})")+`<input id="title" placeholder="Project title" value="${esc(d.title)}"><h2>Visibility</h2>${chips('vis',['Private','Public'])}<h2>Type</h2>${chips('type',['Solo','Group'])}<h2>Timeline</h2>${chips('time',['On the go','Deadline','Period'])}<br>`;
-if(d.time==='Period')h+=`<div class="muted">Start</div><input type="date" id="start" value="${d.start}">`;
-if(d.time!=='On the go')h+=`<div class="muted">${d.time==='Period'?'End':'Due'}</div><input type="date" id="end" value="${d.end}">`;
-if(d.type==='Group')h+=`<h2>Project lead</h2><input id="lead" value="${esc(d.lead)}"><h2>Other members</h2><div class="muted">Tackle IDs only, separated by commas</div><input id="people" placeholder="@asha, @ravi" value="${esc(d.people)}">`;
-h+=`<div id="err" class="warn"></div>`+btn('Create project','create()','primary');
+const d=draft,flow=projectFlow(),step=flow[d.step]||'review',labels={details:'Project basics',visibility:'Visibility',type:'Project type',timeline:'Timeline',dates:'Set dates',group:'Build your team',review:'Review'},n=d.step+1;
+h=head('New project',"go({s:'list'})");
+h+='<div class="create-flow"><div class="flow-top"><span class="muted">STEP '+n+' OF '+flow.length+'</span><span class="muted">'+labels[step]+'</span></div><div class="flow-track"><i style="width:'+(n/flow.length*100)+'%"></i></div>';
+if(step==='details')h+='<div class="flow-intro"><h2>What are you working on?</h2><p>Give your project a name to get started.</p></div><label class="flow-label" for="title">Project name</label><input id="title" placeholder="e.g. Website redesign" value="'+esc(d.title)+'" autocomplete="off">';
+if(step==='visibility')h+='<div class="flow-intro"><h2>Who should see this project?</h2><p>Choose how this project is shared.</p></div>'+choiceCards('vis',[['Private','Only you and invited members.'],['Public','Visible to everyone.']]);
+if(step==='type')h+='<div class="flow-intro"><h2>How will you work?</h2><p>Choose the workspace that fits this project.</p></div>'+choiceCards('type',[['Solo','Manage the project on your own.'],['Group','Work together with your team.']]);
+if(step==='timeline')h+='<div class="flow-intro"><h2>What is your timeline?</h2><p>You can keep it flexible or set a date.</p></div>'+choiceCards('time',[['On the go','No fixed deadline.'],['Deadline','Work towards one due date.'],['Period','Set a start and end date.']]);
+if(step==='dates')h+='<div class="flow-intro"><h2>When does it happen?</h2><p>'+(d.time==='Period'?'Set the project start and end dates.':'Choose when this project is due.')+'</p></div>'+(d.time==='Period'?'<label class="flow-label" for="start">Start date</label><input type="date" id="start" value="'+d.start+'"><label class="flow-label" for="end">End date</label><input type="date" id="end" value="'+d.end+'">':'<label class="flow-label" for="end">Due date</label><input type="date" id="end" value="'+d.end+'">');
+if(step==='group')h+='<div class="flow-intro"><h2>Who is part of this project?</h2><p>Add the project lead and invite other members. You can keep the lead as yourself.</p></div><label class="flow-label" for="lead">Project lead</label><input id="lead" value="'+esc(d.lead)+'" placeholder="Project lead"><label class="flow-label" for="people">Other members</label><div class="muted flow-help">Add Tackle IDs, separated by commas.</div><input id="people" placeholder="@asha, @ravi" value="'+esc(d.people)+'">';
+if(step==='review')h+='<div class="flow-intro"><h2>Your project is ready</h2><p>Take a quick look before creating it.</p></div><div class="review-card"><div class="review-name">'+esc(d.title||'Untitled project')+'</div><div class="review-row"><span>Visibility</span><b>'+d.vis+'</b></div><div class="review-row"><span>Type</span><b>'+d.type+'</b></div><div class="review-row"><span>Timeline</span><b>'+(d.time==='On the go'?'On the go':d.time==='Deadline'?'Due '+(d.end||'Not set'):(d.start||'Not set')+' – '+(d.end||'Not set'))+'</b></div>'+(d.type==='Group'?'<div class="review-row"><span>Project lead</span><b>'+esc(d.lead)+'</b></div><div class="review-row"><span>Other members</span><b>'+esc(d.people||'None added')+'</b></div>':'')+'</div>';
+h+='<div id="err" class="warn flow-error"></div><div class="flow-actions">';
+if(d.step>0)h+=btn('Back','projectBack()');
+h+=step==='review'?btn('Create project','create()','primary flow-next'):btn('Continue','projectNext()','primary flow-next');
+h+='</div></div>';
 }
 if(view.s==='project'){
 const p=P(),group=p.type==='Group';
@@ -234,8 +271,18 @@ if(view.s==='task'){c.push(['T'+(view.t+1),`go({s:'task',p:${view.p},t:${view.t}
 h=`<nav class="path" aria-label="You are here">${c.map((x,i)=>`<button ${i===c.length-1?'aria-current="page"':''} onclick="${x[1]}">${x[0]}</button>`).join('<span>→</span>')}</nav>`+h}
 $('app').innerHTML=`<div class="in">${h}</div>`;$('tabbar').innerHTML=TB;renderSide();renderPanel();renderOverlay();
 }
-function newProject(){draft={title:'',vis:'Private',type:'Solo',time:'On the go',start:'',end:'',lead:'You',people:''};go({s:'new'})}
+function newProject(){draft={title:'',vis:'Private',type:'Solo',time:'On the go',start:'',end:'',lead:'You',people:'',step:0};go({s:'new'})}
 function keep(){for(const k of ['title','start','end','lead','people'])if($(k))draft[k]=$(k).value}
+function projectFlow(){return ['details','visibility','type','timeline',...(draft.time==='On the go'?[]:['dates']),...(draft.type==='Group'?['group']:[]),'review']}
+function choiceCards(key,items){return '<div class="choice-list">'+items.map(([value,desc])=>'<button class="choice-card '+(draft[key]===value?'selected':'')+'" onclick="projectChoice(\\''+key+'\\',\\''+value+'\\')"><span><b>'+value+'</b><small>'+desc+'</small></span><span class="choice-check">'+(draft[key]===value?'✓':'')+'</span></button>').join('')+'</div>'}
+function projectChoice(key,value){keep();draft[key]=value;draft.step=projectFlow().indexOf(key)+1;render()}
+function projectNext(){keep();const step=projectFlow()[draft.step];let error='';
+if(step==='details'&&!draft.title.trim())error='Give your project a name to continue.';
+if(step==='dates'&&(!draft.end||(draft.time==='Period'&&(!draft.start||draft.start>draft.end))))error=draft.time==='Period'?'Choose a valid start and end date.':'Choose a due date.';
+if(step==='group'){const ids=parseIds(draft.people);if(!draft.lead.trim())error='Add a project lead.';else if(ids.bad.length)error=badMsg(ids.bad)}
+if(error){$('err').textContent=error;return}
+draft.step=Math.min(draft.step+1,projectFlow().length-1);render()}
+function projectBack(){keep();draft.step=Math.max(0,draft.step-1);render()}
 function create(){keep();const d=draft,group=d.type==='Group';
 const ids=group?parseIds(d.people):{ok:[],bad:[]};
 const fail=!d.title.trim()?'Add a project title.':group&&!d.lead.trim()?'A group project needs a lead.':d.time!=='On the go'&&!d.end?'Pick a date.':d.time==='Period'&&(!d.start||d.start>d.end)?'Pick a start date before the end date.':ids.bad.length?badMsg(ids.bad):'';
