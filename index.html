@@ -274,7 +274,7 @@ $('app').innerHTML=`<div class="in">${h}</div>`;$('tabbar').innerHTML=TB;renderS
 function newProject(){draft={title:'',vis:'Private',type:'Solo',time:'On the go',start:'',end:'',lead:'You',people:'',step:0};go({s:'new'})}
 function keep(){for(const k of ['title','start','end','lead','people'])if($(k))draft[k]=$(k).value}
 function projectFlow(){return ['details','visibility','type','timeline',...(draft.time==='On the go'?[]:['dates']),...(draft.type==='Group'?['group']:[]),'review']}
-function choiceCards(key,items){return '<div class="choice-list">'+items.map(([value,desc])=>'<button class="choice-card '+(draft[key]===value?'selected':'')+'" onclick="projectChoice(\\''+key+'\\',\\''+value+'\\')"><span><b>'+value+'</b><small>'+desc+'</small></span><span class="choice-check">'+(draft[key]===value?'✓':'')+'</span></button>').join('')+'</div>'}
+function choiceCards(key,items){return '<div class="choice-list">'+items.map(([value,desc])=>'<button class="choice-card '+(draft[key]===value?'selected':'')+'" onclick="projectChoice(&quot;'+key+'&quot;,&quot;'+value+'&quot;)"><span><b>'+value+'</b><small>'+desc+'</small></span><span class="choice-check">'+(draft[key]===value?'✓':'')+'</span></button>').join('')+'</div>'}
 function projectChoice(key,value){keep();draft[key]=value;draft.step=projectFlow().indexOf(key)+1;render()}
 function projectNext(){keep();const step=projectFlow()[draft.step];let error='';
 if(step==='details'&&!draft.title.trim())error='Give your project a name to continue.';
